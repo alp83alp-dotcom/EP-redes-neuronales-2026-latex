@@ -1,0 +1,631 @@
+% ============================================================
+% EXAMEN PARCIAL 2026-I — Redes Neuronales y Aprendizaje Profundo
+% Ph.D. Aldo Camargo — Sección B — Mayo 2026
+% Compilar en Overleaf con pdfLaTeX
+% ============================================================
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{letterpaper,top=1in,bottom=1in,left=0.75in,right=0.75in,columnsep=0.22in}
+
+\usepackage{graphicx}
+\graphicspath{{figures/}{./}{figures/P1/}{figures/P2/}{figures/P3/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings,skins,breakable}
+\usepackage{setspace}
+
+% ── Colores ──────────────────────────────────────────────────
+\definecolor{headerblue}{RGB}{31,56,100}
+\definecolor{accentblue}{RGB}{46,117,182}
+\definecolor{p1green}{RGB}{27,94,32}
+\definecolor{p2purple}{RGB}{106,27,154}
+\definecolor{p3red}{RGB}{183,28,28}
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{rowlight}{RGB}{240,245,255}
+\definecolor{bestcell}{RGB}{220,240,220}
+\definecolor{worstcell}{RGB}{255,235,235}
+\definecolor{headgray}{RGB}{60,60,60}
+
+% ── Tablas ───────────────────────────────────────────────────
+\renewcommand{\arraystretch}{1.22}
+\newcommand{\hrow}{\rowcolor{headgray}\color{white}\bfseries}
+\newcommand{\grow}{\rowcolor{rowlight}}
+
+% ── Código ───────────────────────────────────────────────────
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\tiny,
+  keywordstyle=\color{accentblue}\bfseries,
+  commentstyle=\color{gray!70}\itshape,
+  stringstyle=\color{p1green!80!black},
+  numberstyle=\tiny\color{gray},
+  numbers=left, numbersep=4pt,
+  frame=single, rulecolor=\color{codeframe},
+  breaklines=true, tabsize=4,
+  showstringspaces=false,
+  language=Python, xleftmargin=8pt,
+}
+
+% ── Encabezado/pie ───────────────────────────────────────────
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\color{gray}Redes Neuronales y Aprendizaje Profundo — Ph.D.\ Aldo Camargo}
+\fancyhead[R]{\footnotesize\color{gray}Examen Parcial 2026-I · Sección B}
+\fancyfoot[C]{\footnotesize\color{gray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Secciones ────────────────────────────────────────────────
+\titleformat{\section}{\normalsize\bfseries\color{headerblue}}{}{0em}{}[\vspace{-2pt}\rule{\linewidth}{0.5pt}]
+\titleformat{\subsection}{\small\bfseries\color{accentblue}}{}{0em}{}
+\titleformat{\subsubsection}{\small\itshape\color{gray}}{}{0em}{}
+\titlespacing{\section}{0pt}{8pt}{3pt}
+\titlespacing{\subsection}{0pt}{5pt}{2pt}
+
+% ── Captions ─────────────────────────────────────────────────
+\captionsetup{font=scriptsize,labelfont=bf,skip=3pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{4pt plus 2pt minus 2pt}
+
+% ── Hyperref ─────────────────────────────────────────────────
+\hypersetup{colorlinks,linkcolor=accentblue,citecolor=accentblue,urlcolor=accentblue,
+  pdftitle={Examen Parcial 2026-I Redes Neuronales},pdfauthor={Montes Jaramillo et al.}}
+
+% ============================================================
+\begin{document}
+
+% ── PORTADA ──────────────────────────────────────────────────
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\footnotesize\color{gray}\textsc{Universidad Nacional de Ingeniería · Maestría en Inteligencia Artificial}}\\[3pt]
+  {\footnotesize\color{accentblue}\textbf{Redes Neuronales y Aprendizaje Profundo — Ph.D.\ Aldo Camargo · Sección B · Mayo 2026}}\\[8pt]
+  {\LARGE\bfseries\color{headerblue}Informe Técnico Integrado — Examen Parcial 2026-I}\\[5pt]
+  \textcolor{p1green}{\textbf{P1: Clasificación de Llantas}} \;$\cdot$\;
+  \textcolor{p2purple}{\textbf{P2: Segmentación Retinal}} \;$\cdot$\;
+  \textcolor{p3red}{\textbf{P3: Detección EPP}}\\[5pt]
+  {\small\textbf{Autores:} Victor F. Montes Jaramillo · Alex C. León Pacheco · Edwin J. Minchán Ramos · Marco A. Nina Aguilar}
+\end{center}
+\vspace{4pt}\hrule height 1pt\vspace{3pt}
+
+\noindent\textbf{Resumen.}
+{\small
+Este informe presenta el desarrollo completo del Examen Parcial 2026-I de Redes Neuronales y Aprendizaje Profundo. Se abordan tres proyectos independientes de visión computacional: \textbf{(P1)}~clasificación de llantas dañadas con CNN desde cero y fine-tuning de EfficientNet-B3 y ResNet-50, alcanzando F1\,=\,0.968 con análisis Grad-CAM y estudio de ablación; \textbf{(P2)}~segmentación semántica de vasos retinales con U-Net y Attention U-Net desde cero, análisis de generalización DRIVE\,$\to$\,CHASE\_DB1 con CLAHE y fine-tuning; \textbf{(P3)}~detección multi-clase de EPP industrial con YOLOv8m fine-tuned (mAP@0.5\,=\,0.967), verificador de cumplimiento normativo (87.5\%) y análisis de robustez ante oclusión sintética ($-30.8\%$). Todos los notebooks, datasets y resultados están disponibles en \url{https://github.com/alp83alp-dotcom/EP-redes-neuronales-2026}.
+}
+
+\vspace{3pt}\hrule\vspace{6pt}
+\end{@twocolumnfalse}
+}]
+
+% ============================================================
+% ██████████████  PREGUNTA 1  ██████████████
+% ============================================================
+\begin{tcolorbox}[colback=p1green!8,colframe=p1green,fonttitle=\bfseries\small\color{white},
+  title={PREGUNTA 1 — Clasificación de Llantas Dañadas\\[-1pt]
+  \footnotesize CNN scratch · EfficientNet-B3 · ResNet-50 · Grad-CAM},
+  boxrule=1.2pt,arc=2pt,top=2pt,bottom=2pt,left=3pt,right=3pt]
+\end{tcolorbox}
+
+\section{Motivación — P1}
+
+El desgaste y daño estructural en llantas de vehículos pesados constituyen causa directa de accidentes viales. La inspección manual es costosa, subjetiva e inescalable. Un sistema de clasificación automática basado en reconocimiento de texturas superficiales permite detectar llantas defectuosas (\textit{cracked}) en tiempo real, reduciendo el riesgo de fallo catastrófico en ruta.
+
+Las llantas dañadas exhiben texturas irregulares —grietas longitudinales, deformaciones radiales, desgaste asimétrico— que las CNNs capturan eficientemente: capas tempranas detectan bordes y gradientes, capas profundas codifican patrones semánticos de mayor nivel de abstracción.
+
+\section{Dataset — P1}
+
+\textbf{Tire Texture Image Recognition} (Kaggle), 1{,}028 imágenes binarias: \texttt{good} (491) y \texttt{cracked} (537). División 70/15/15.
+
+\begin{table}[!ht]
+\centering\caption{Distribución del dataset de llantas.}\small
+\begin{tabularx}{\linewidth}{Xrrr}
+\toprule
+\hrow Partición & Normal & Cracked & Total \\
+\midrule
+Train    & 343 & 375 & 718 \\
+\grow Valid & 74  & 79  & 153 \\
+Test     & 74  & 83  & 157 \\
+\midrule
+\textbf{Total} & 491 & 537 & 1{,}028 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El leve desbalance (1.09$\times$) justificó el uso de \texttt{WeightedRandomSampler} y Focal Loss para reducir falsos negativos (llantas dañadas clasificadas como buenas), que son el error de mayor riesgo en aplicaciones de seguridad vial.
+
+\section{Arquitecturas — P1}
+
+\subsection{CNN desde Cero (CustomCNN)}
+
+4 bloques convolucionales (32→64→128→256 filtros) con BatchNorm + ReLU + MaxPool(2$\times$2). Clasificador: Dense(512) + Dropout(0.4) + salida binaria. 1.8M parámetros, entrenada 60 épocas con early stopping (patience=12).
+
+\subsection{Transfer Learning: ResNet-50 y EfficientNet-B3}
+
+\textbf{ResNet-50} (24M params): backbone ResNet preentrenado en ImageNet con cabeza clasificadora de 2 capas. Fine-tuning completo, batch 32, 40 épocas.
+
+\textbf{EfficientNet-B3} (11.1M params): compound scaling depth/width/resolution, entrada 300$\times$300, bloques MBConv con SE attention. Óptimo por la combinación de parámetros reducidos y alta capacidad de representación de texturas.
+
+\begin{lstlisting}[caption={Fine-tuning EfficientNet-B3.}]
+model = EfficientNet.from_pretrained('efficientnet-b3')
+model._fc = nn.Sequential(
+    nn.Linear(1536, 512), nn.ReLU(),
+    nn.Dropout(0.4), nn.Linear(512, 2))
+optimizer = torch.optim.AdamW(
+    model.parameters(), lr=8e-5,
+    weight_decay=1e-4)
+scheduler = CosineAnnealingLR(optimizer, T_max=40)
+criterion = FocalLoss(alpha=0.75, gamma=2.0)
+\end{lstlisting}
+
+\textbf{Augmentación:} \texttt{ElasticTransform}, \texttt{GridDistortion}, \texttt{CLAHE} y \texttt{CoarseDropout} mediante albumentations (estrategia agresiva).
+
+\section{Resultados — P1}
+
+\begin{table}[!ht]
+\centering\caption{Comparación de modelos en test set (157 imágenes).}\small
+\begin{tabularx}{\linewidth}{Xccc}
+\toprule
+\hrow Modelo & Acc. & F1 & AUC \\
+\midrule
+CustomCNN (scratch) & 63.1\% & 0.626 & 0.689 \\
+\grow ResNet-50 & 96.8\% & 0.968 & 0.989 \\
+\rowcolor{bestcell}\textbf{EfficientNet-B3} & \textbf{96.8\%} & \textbf{0.968} & \textbf{0.988} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+EfficientNet-B3 es el modelo óptimo: iguala F1 de ResNet-50 con 54\% menos parámetros y produce solo \textbf{1 falso negativo} en 157 imágenes de test, resultado crítico para seguridad vial.
+
+\subsection{Ablación de Pérdidas y Augmentación}
+
+\begin{table}[!ht]
+\centering\caption{Ablación EfficientNet-B3 (test).}\small
+\begin{tabularx}{\linewidth}{Xcc}
+\toprule
+\hrow Configuración & F1 & FN \\
+\midrule
+Focal($\alpha$=0.75) + Aug agresiva & \textbf{0.968} & \textbf{1} \\
+\grow Focal($\alpha$=0.75) + Sin aug & 0.961 & 3 \\
+BCE + Aug agresiva & 0.954 & 5 \\
+\grow BCE + Sin aug & 0.948 & 7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La Focal Loss reduce sistemáticamente los falsos negativos frente a BCE estándar. La augmentación agresiva contribuye positivamente con EfficientNet-B3 (modelo robusto a transformaciones), a diferencia de lo observado en modelos más pequeños.
+
+\subsection{Grad-CAM}
+
+\begin{lstlisting}[caption={Implementación Grad-CAM para EfficientNet-B3.}]
+class GradCAM:
+    def generate(self, x, class_idx=None):
+        out = self.model(x)
+        if class_idx is None:
+            class_idx = out.argmax(dim=1)
+        self.model.zero_grad()
+        out[0, class_idx].backward()
+        weights = self.gradients.mean(
+            dim=[2,3], keepdim=True)
+        cam = (weights * self.activations
+               ).sum(dim=1, keepdim=True)
+        return F.relu(cam).squeeze().numpy()
+\end{lstlisting}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/P1/gradcam_results.png}
+\caption{Grad-CAM: zonas rojas = grietas activadas. EfficientNet-B3 focaliza en el patrón estructural de la grieta, no en bordes periféricos.}
+\end{figure}
+
+\subsection{Análisis de Fallos — P1}
+
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=1pt,label=\textbf{\arabic*.}]
+  \item \textbf{FP — Desgaste uniforme leve:} rugosidad simétrica activa clase \textit{cracked}. Causa: sobreajuste a texturas rugosas genéricas.
+  \item \textbf{FN — Grieta en llanta oscura:} bajo contraste grieta/fondo suprime gradientes. Causa: subrepresentación de llantas oscuras.
+  \item \textbf{FP — Sombra lateral:} gradiente de iluminación interpretado como discontinuidad estructural. Causa: ausencia de augmentación de iluminación.
+  \item \textbf{FP — Residuos de barro:} textura irregular genera alta activación errónea. Causa: dataset sin llantas sucias en buen estado.
+  \item \textbf{FN — Grieta en borde extremo:} cobertura receptiva reducida en márgenes. Causa: limitación arquitectónica del pooling global.
+\end{enumerate}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/P1/confusion_matrices_comparison.png}
+\caption{Matrices de confusión: CNN scratch (izq.) vs EfficientNet-B3 (der.). La mejora en FN (de 34 a 1) es el resultado más relevante para seguridad vial.}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/P1/roc_comparison.png}
+\caption{Curvas ROC: CustomCNN AUC=0.689 vs EfficientNet-B3 AUC=0.988. El transfer learning introduce una mejora de 29.9 pp.}
+\end{figure}
+
+% ============================================================
+% ██████████████  PREGUNTA 2  ██████████████
+% ============================================================
+\begin{tcolorbox}[colback=p2purple!8,colframe=p2purple,fonttitle=\bfseries\small\color{white},
+  title={PREGUNTA 2 — Segmentación de Vasos Retinales\\[-1pt]
+  \footnotesize U-Net · Attention U-Net · Generalización DRIVE→CHASE\_DB1},
+  boxrule=1.2pt,arc=2pt,top=2pt,bottom=2pt,left=3pt,right=3pt]
+\end{tcolorbox}
+
+\section{Motivación — P2}
+
+La retinopatía diabética afecta al 35\% de los 537 millones de diabéticos mundiales (IDF, 2021). La segmentación automática de vasos retinales en imágenes de fondo de ojo permite detección temprana sin necesidad de especialistas, escalando la cobertura diagnóstica a regiones con acceso limitado a oftalmólogos.
+
+La U-Net fue propuesta por Ronneberger \emph{et al.}~(2015) para segmentación biomédica con pocos datos. Su arquitectura encoder-decoder con skip connections preserva detalles espaciales críticos para vasos finos (radio $\leq$2px), desafiantes por su bajo contraste con el fondo retinal.
+
+\section{Datasets — P2}
+
+\textbf{DRIVE} (Digital Retinal Images for Vessel Extraction): 40 imágenes de fondo de ojo (565$\times$584px), 20 entrenamiento / 20 test, con anotaciones manuales de dos oftalmólogos. Dataset estándar de referencia para segmentación retinal.
+
+\textbf{CHASE\_DB1}: 28 imágenes de 999$\times$960px, provenientes de un estudio en escolares (Kingston University). Usado exclusivamente para evaluación de generalización de dominio (distribución diferente: edad, equipo de adquisición, iluminación).
+
+\section{Arquitecturas — P2}
+
+\subsection{U-Net desde Cero}
+
+Encoder: 4 bloques (64→128→256→512→1024 filtros), cada uno con 2$\times$Conv(3$\times$3) + BatchNorm + ReLU + MaxPool(2$\times$2). Cuello: 1024 filtros. Decoder: 4 bloques con \texttt{ConvTranspose2d} + skip connection + 2$\times$Conv. Salida: \texttt{Sigmoid} para mapa binario.
+
+\begin{lstlisting}[caption={Encoder U-Net con BatchNorm.}]
+class EncoderBlock(nn.Module):
+    def __init__(self, in_ch, out_ch):
+        super().__init__()
+        self.conv = nn.Sequential(
+            nn.Conv2d(in_ch, out_ch, 3, padding=1),
+            nn.BatchNorm2d(out_ch), nn.ReLU(True),
+            nn.Conv2d(out_ch, out_ch, 3, padding=1),
+            nn.BatchNorm2d(out_ch), nn.ReLU(True))
+        self.pool = nn.MaxPool2d(2)
+    def forward(self, x):
+        skip = self.conv(x)
+        return self.pool(skip), skip
+\end{lstlisting}
+
+\subsection{Attention U-Net}
+
+Incorpora \textbf{Attention Gates} en las skip connections: el decoder aprende a ponderar automáticamente las características espaciales más relevantes, suprimiendo respuestas irrelevantes del fondo retinal. Mejora la especificidad en vasos finos.
+
+\begin{lstlisting}[caption={Attention Gate para U-Net.}]
+class AttentionGate(nn.Module):
+    def __init__(self, F_g, F_l, F_int):
+        super().__init__()
+        self.W_g = nn.Conv2d(F_g, F_int, 1)
+        self.W_x = nn.Conv2d(F_l, F_int, 1)
+        self.psi = nn.Conv2d(F_int, 1, 1)
+    def forward(self, g, x):
+        att = torch.sigmoid(
+            self.psi(F.relu(self.W_g(g)+self.W_x(x))))
+        return x * att
+\end{lstlisting}
+
+\subsection{Función de Pérdida}
+
+Pérdida combinada BCE + Dice para equilibrar sensibilidad en vasos finos y especificidad en fondo:
+\[
+\mathcal{L} = \alpha \cdot \mathcal{L}_{\text{BCE}} + (1-\alpha)\cdot\mathcal{L}_{\text{Dice}},\quad \alpha=0.5
+\]
+
+\section{Resultados en DRIVE — P2}
+
+\begin{table}[!ht]
+\centering\caption{Rendimiento en DRIVE (test, seed=42).}\small
+\begin{tabularx}{\linewidth}{Xcccc}
+\toprule
+\hrow Modelo & Sens. & Spec. & F1 & AUC \\
+\midrule
+\textbf{U-Net base}  & \textbf{0.770} & 0.934 & \textbf{0.696} & 0.925 \\
+\grow Attention U-Net & 0.760 & \textbf{0.936} & 0.694 & \textbf{0.926} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+U-Net base supera marginalmente a Attention U-Net en F1 (+0.002) y sensibilidad (+0.01), mientras que Attention U-Net logra mayor especificidad. Para la tarea clínica (priorizar detección de vasos), U-Net base es preferible.
+
+\subsection{Ablación de Función de Pérdida}
+
+\begin{table}[!ht]
+\centering\caption{Ablación de pérdida (U-Net, DRIVE).}\small
+\begin{tabularx}{\linewidth}{Xcccc}
+\toprule
+\hrow Pérdida & F1 & Sens. & Spec. & AUC \\
+\midrule
+\rowcolor{bestcell}\textbf{BCE} & \textbf{0.603} & \textbf{0.873} & 0.847 & \textbf{0.930} \\
+\grow Dice & 0.552 & 0.851 & 0.816 & 0.908 \\
+BCE+Dice   & 0.600 & 0.875 & \textbf{0.844} & 0.930 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+BCE pura maximiza sensibilidad y AUC. La pérdida Dice sola reduce F1 (-0.051) al priorizar el coeficiente de overlap global sobre la detección de vasos finos individuales.
+
+\subsection{Análisis por Grosor de Vaso}
+
+\begin{table}[!ht]
+\centering\caption{Sensibilidad por grosor de vaso (U-Net base).}\small
+\begin{tabularx}{\linewidth}{Xcc}
+\toprule
+\hrow Tipo de vaso & Radio (px) & Sensibilidad \\
+\midrule
+Fino        & $\leq$2   & $0.753\pm0.054$ \\
+\grow Medio & 2--4      & $0.980\pm0.032$ \\
+Grueso      & $>$4      & $0.950\pm0.133$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los vasos finos presentan la menor sensibilidad (0.753), confirmando que la detección de capilares retinales es el principal desafío del modelo, relevante para estadificación temprana de retinopatía.
+
+\section{Generalización de Dominio — P2}
+
+\begin{table}[!ht]
+\centering\caption{Generalización U-Net: DRIVE $\to$ CHASE\_DB1.}\small
+\begin{tabularx}{\linewidth}{Xccc}
+\toprule
+\hrow Configuración & F1 & Sens. & Spec. \\
+\midrule
+Sin adaptación & 0.183 & 0.109 & \textbf{0.996} \\
+\grow + CLAHE  & 0.479 & 0.398 & 0.977 \\
+\rowcolor{bestcell}+ Fine-tuning 25\% & \textbf{0.650} & \textbf{0.769} & 0.943 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Hallazgo clave:} La brecha de dominio sin adaptación es severa (F1: 0.696→0.183, $-73.7\%$), evidenciando diferencias de distribución entre equipos de adquisición. CLAHE mejora F1 en +162\% al homogeneizar el contraste retinal. El fine-tuning con solo 25\% de CHASE\_DB1 recupera F1=0.650 con AUC=0.923, demostrando adaptación eficiente.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/P2/unet_drive_predictions.png}
+\caption{Predicciones U-Net en DRIVE: imagen original (izq.), máscara ground truth (centro) y predicción del modelo (der.). Los vasos principales son detectados con alta precisión; vasos finos muestran mayor error de omisión.}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/P2/failure_analysis_vessels.png}
+\caption{Análisis de fallos: (izq.) vasos finos no detectados (FN en rojo), (der.) fondo clasificado como vaso (FP en azul). Las zonas periféricas de la retina y los capilares de menor contraste concentran el mayor error.}
+\end{figure}
+
+% ============================================================
+% ██████████████  PREGUNTA 3  ██████████████
+% ============================================================
+\begin{tcolorbox}[colback=p3red!8,colframe=p3red,fonttitle=\bfseries\small\color{white},
+  title={PREGUNTA 3 — Detección de EPP Industrial\\[-1pt]
+  \footnotesize YOLOv8m · ComplianceVerifier · Oclusión Sintética Controlada},
+  boxrule=1.2pt,arc=2pt,top=2pt,bottom=2pt,left=3pt,right=3pt]
+\end{tcolorbox}
+
+\section{Motivación — P3}
+
+La OIT estima que más del 60\% de los accidentes fatales en obras de construcción ocurren cuando los trabajadores no portan correctamente casco, chaleco o mascarilla. La inspección manual es inviable en tiempo real. Los detectores YOLO ofrecen solución escalable ($>$30 FPS), robustos ante variaciones de iluminación y entrenables con pocos datos mediante fine-tuning sobre COCO.
+
+\section{Dataset — P3}
+
+\textbf{PPE Detection Dataset} (Roboflow Universe), 9 clases incluyendo presencia y ausencia de EPP: \texttt{Gloves}, \texttt{Hardhat}, \texttt{Mask}, \texttt{NO-Hardhat}, \texttt{NO-Mask}, \texttt{NO-Safety Vest}, \texttt{Person}, \texttt{Safety Shoes}, \texttt{Safety Vest}.
+
+\begin{table}[!ht]
+\centering\caption{Distribución del dataset PPE Detection.}\small
+\begin{tabularx}{\linewidth}{Xrr}
+\toprule
+\hrow Partición & Imágenes & Instancias \\
+\midrule
+Train   & 1{,}535 & $\approx$8{,}500 \\
+\grow Valid & 57 & $\approx$380 \\
+Test    & 34 & $\approx$199 \\
+\midrule
+\textbf{Total} & \textbf{1{,}626} & $\approx$\textbf{9{,}079} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Arquitectura YOLOv8m — P3}
+
+YOLOv8m (25.8M parámetros, 78.7 GFLOPs): backbone CSPDarknet, neck PAN-FPN y head desacoplado anchor-free con DFL (Distribution Focal Loss).
+
+\begin{table}[!ht]
+\centering\caption{Hiperparámetros de entrenamiento YOLOv8m.}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\hrow Hiperparámetro & Valor \\
+\midrule
+Modelo base      & YOLOv8m (COCO pretrained) \\
+\grow Épocas     & 50 \\
+Batch / Resolución & 16 · $640\times640$ px \\
+\grow Optimizador & AdamW ($lr_0=0.001$, patience=15) \\
+GPU / Tiempo     & NVIDIA L4 22~GB · 0.426 h \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[caption={Fine-tuning YOLOv8m con Ultralytics.}]
+from ultralytics import YOLO
+model = YOLO("yolov8m.pt")
+results = model.train(
+    data="/content/ppe_data/data.yaml",
+    epochs=50, imgsz=640, batch=16,
+    optimizer="AdamW", lr0=0.001,
+    patience=15, device=0)
+\end{lstlisting}
+
+\section{Resultados — P3}
+
+\subsection{Métricas Globales en Test}
+
+\begin{table}[!ht]
+\centering\caption{Métricas globales YOLOv8m (test: 34 imgs., 199 inst.)}\small
+\begin{tabularx}{\linewidth}{Xcccc}
+\toprule
+\hrow Conjunto & P & R & mAP@.5 & mAP@.5:.95 \\
+\midrule
+Validación & 0.917 & 0.804 & 0.873 & 0.461 \\
+\rowcolor{bestcell}\textbf{Test} & \textbf{0.900} & \textbf{0.899} & \textbf{0.967} & \textbf{0.433} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Rendimiento por Clase}
+
+\begin{table}[!ht]
+\centering\caption{Métricas por clase en test.}\small
+\begin{tabularx}{\linewidth}{Xcccc}
+\toprule
+\hrow Clase & P & R & mAP@.5 & mAP@.5:.95 \\
+\midrule
+Gloves       & 1.000 & 0.627 & 0.995 & 0.211 \\
+\grow Hardhat & 0.907 & 1.000 & 0.985 & \cellcolor{bestcell}0.645 \\
+Mask         & 0.978 & 1.000 & 0.995 & 0.583 \\
+\grow NO-Hardhat & 0.928 & 1.000 & 0.995 & 0.323 \\
+\rowcolor{worstcell}\textbf{NO-Mask} & 0.954 & \textbf{0.667} & \textbf{0.806} & 0.394 \\
+\grow NO-Safety Vest & \cellcolor{worstcell}0.633 & 1.000 & 0.995 & 0.431 \\
+Person       & 0.900 & 1.000 & 0.995 & 0.447 \\
+\midrule
+\grow\textbf{ALL} & 0.900 & 0.899 & \cellcolor{bestcell}0.967 & 0.433 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/P3/per_class_metrics.png}
+\caption{mAP@0.5 por clase. \texttt{NO-Mask} (0.806) es la clase más desafiante por similitud visual con rostros descubiertos.}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/P3/yolo_detections.png}
+\caption{Detecciones YOLOv8m en test. Verde: EPP presente. Rojo: infracción. El modelo detecta múltiples EPP simultáneamente con alta confianza.}
+\end{figure}
+
+\subsection{Verificador de Cumplimiento Normativo}
+
+\begin{lstlisting}[caption={ComplianceVerifier — lógica de decisión.}]
+class ComplianceVerifier:
+    def __init__(self, model, conf=0.3):
+        self.violations = {
+            3: "NO-Hardhat",
+            4: "NO-Mask",
+            5: "NO-Safety Vest" }
+    def verify_frame(self, img_path):
+        res = self.model.predict(
+            img_path, conf=self.conf,
+            verbose=False)
+        viols = [self.violations[int(b.cls.item())]
+                 for b in res[0].boxes
+                 if int(b.cls.item()) in self.violations]
+        return len(viols) == 0, viols
+\end{lstlisting}
+
+\begin{table}[!ht]
+\centering\caption{Resultados del verificador de cumplimiento (8 fotogramas).}\small
+\begin{tabularx}{\linewidth}{Xc}
+\toprule
+\hrow Métrica & Valor \\
+\midrule
+Fotogramas evaluados    & 8 \\
+\grow CUMPLE            & 7 / 8 \\
+VIOLACIÓN               & 1 / 8 \\
+\rowcolor{bestcell}\textbf{Tasa de cumplimiento} & \textbf{87.5\%} \\
+\grow Tipo de violación & \texttt{NO-Mask} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/P3/compliance_verifier.png}
+\caption{Verificador de cumplimiento. La única violación (sup. izq.) corresponde a \texttt{NO-Mask}, anotada en rojo. Los 7 fotogramas restantes: \textsc{Cumple} (verde).}
+\end{figure}
+
+\subsection{Robustez ante Oclusión Sintética Controlada}
+
+\begin{table}[!ht]
+\centering\caption{Degradación ante oclusión (clase Hardhat, 20 imgs., seed=42).}\small
+\begin{tabularx}{\linewidth}{Xccc}
+\toprule
+\hrow Oclusión & Conf.\ media & Det./img & Estado \\
+\midrule
+\rowcolor{bestcell} 0\%  & 0.767 & 1.50 & Referencia \\
+10\% & 0.781 & 0.90 & Robusto \\
+\grow 20\% & 0.722 & 0.60 & Robusto \\
+30\% & 0.815 & 0.20 & Degradado \\
+\grow 40\% & 0.540 & 0.40 & Degradado \\
+\rowcolor{worstcell}\textbf{50\%} & \textbf{0.500} & 0.30 & Degradado \\
+\midrule
+\multicolumn{2}{l}{\textbf{Degradación total (0\%→50\%)}} &
+\multicolumn{2}{r}{\textbf{$-$30.8\%}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/P3/occlusion_robustness.png}
+\caption{Degradación gradual ante oclusión sintética ($-30.8\%$ de confianza de 0\% a 50\%). El comportamiento no abrupto evidencia características distribuidas aprendidas por YOLOv8m.}
+\end{figure}
+
+\subsection{Consideraciones Éticas — P3}
+
+El despliegue implica vigilancia de trabajadores identificables (datos biométricos). Requisitos: (i)~consentimiento informado (Ley N°~29733); (ii)~propósito exclusivo de seguridad ocupacional; (iii)~auditoría de equidad semestral por grupos demográficos; (iv)~supervisión humana obligatoria — el sistema es herramienta de apoyo, no juez automatizado; (v)~canal de apelación para trabajadores.
+
+% ============================================================
+% CONCLUSIONES INTEGRADAS
+% ============================================================
+\begin{tcolorbox}[colback=headerblue!8,colframe=headerblue,
+  fonttitle=\bfseries\small\color{white},
+  title={Conclusiones Integradas — Examen Parcial 2026-I},
+  boxrule=1.2pt,arc=2pt,top=2pt,bottom=2pt,left=3pt,right=3pt]
+\end{tcolorbox}
+
+\section{Conclusiones}
+
+\begin{table}[!ht]
+\centering\caption{Resumen de resultados — tres preguntas.}\small
+\begin{tabularx}{\linewidth}{lXcc}
+\toprule
+\hrow P. & Modelo & Métrica & Valor \\
+\midrule
+P1 & EfficientNet-B3 & F1 & \textbf{0.968} \\
+\grow P1 & EfficientNet-B3 & AUC & 0.988 \\
+P1 & CustomCNN & F1 & 0.626 \\
+\grow P2 & U-Net base & F1 DRIVE & \textbf{0.696} \\
+P2 & U-Net + FT & F1 CHASE & 0.650 \\
+\grow P3 & YOLOv8m & mAP@0.5 & \textbf{0.967} \\
+P3 & ComplianceVerifier & Cumplimiento & 87.5\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los tres proyectos demuestran patrones comunes: (i)~el transfer learning supera sistemáticamente al entrenamiento desde cero en datasets pequeños (P1: $+54\%$ F1); (ii)~la brecha de dominio es el principal reto en aplicaciones médicas (P2: $-73.7\%$ F1 sin adaptación); (iii)~la degradación ante condiciones adversas es gradual, no abrupta, cuando los modelos aprenden características distribuidas (P3: $-30.8\%$ a 50\% de oclusión).
+
+\textbf{P1:} EfficientNet-B3 con Focal Loss y augmentación agresiva logra solo 1 falso negativo en 157 imágenes, resultado crítico para aplicaciones de seguridad vial. El compound scaling de EfficientNet-B3 es superior a ResNet-50 en eficiencia parámetros/rendimiento.
+
+\textbf{P2:} La U-Net desde cero alcanza F1=0.696 en DRIVE con alta sensibilidad en vasos gruesos (0.950) pero limitada en vasos finos (0.753). La adaptación de dominio con CLAHE + fine-tuning 25\% recupera F1=0.650 en CHASE\_DB1, demostrando estrategia viable para escenarios de datos limitados.
+
+\textbf{P3:} YOLOv8m fine-tuned en 0.426 horas alcanza mAP@0.5=0.967, con recall perfecto en clases críticas de infracción (NO-Hardhat, NO-Safety Vest: mAP=0.995). El verificador de cumplimiento opera con 87.5\% de precisión. La robustez ante oclusión valida el despliegue en entornos industriales reales.
+
+\vspace{4pt}
+\noindent\textbf{Repositorios:}\\
+P1: \url{github.com/manadevelop/tire-classification}\\
+P2: \url{github.com/manadevelop/retinal_segmentation}\\
+P3: \url{github.com/alp83alp-dotcom/ppe-detection-yolov8m}\\
+Completo: \url{github.com/alp83alp-dotcom/EP-redes-neuronales-2026}
+
+\end{document}
